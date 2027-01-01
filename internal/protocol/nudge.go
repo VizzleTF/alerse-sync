@@ -36,7 +36,7 @@ func nudgeDelays(delay, sessions time.Duration) []*pb.CustomNudgeDelay {
 		f := fields.Get(i)
 		number := int32(f.Number())
 		switch {
-		case number == sessionType:
+		case number == sessionType || number == workspaceDeskType:
 			add(number, sessions)
 		case !slices.Contains(keepNudgeDelay, string(f.Name())):
 			add(number, delay)

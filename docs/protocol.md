@@ -203,7 +203,7 @@ types conflict, except a deleted entity created again from version 0.
 | An entity over 256 KiB | `INVALID_MESSAGE` |
 | `MAX_BYTES_PER_CHAIN`, counting tombstones | `OVER_QUOTA`, after history made what room it can |
 | `MAX_ENTITIES` live entities of the types not limited below: bookmarks, passwords, settings and so on | `OVER_QUOTA` |
-| `MAX_SESSION_ENTITIES` open tabs and windows | `OVER_QUOTA` |
+| `MAX_SESSION_ENTITIES` open tabs and windows, the tabs devices share (`workspace_desk`) included | `OVER_QUOTA` |
 | `MAX_HISTORY_ENTITIES` or `MAX_HISTORY_BYTES` of history and history delete directives | `SUCCESS`: the oldest visits are dropped, a hundredth more than needed. Clients expire history on their own, so nothing tells them |
 | `REQUIRE_CUSTOM_PASSPHRASE`, data of a type Chromium can encrypt while the chain's Nigori node is not in `CUSTOM_PASSPHRASE`, or such data unencrypted | `TRANSIENT_ERROR`: Chromium keeps the entity and commits it again later. Deletions, the Nigori node and never-encrypted types such as device info pass |
 
@@ -214,7 +214,7 @@ commit. A device with no changes sends nothing. Every response sets the wait
 
 | Data | Wait | Chromium's own |
 |---|---|---|
-| Open tabs and windows | `SESSIONS_NUDGE_DELAY`, 15 s | 15 s |
+| Open tabs and windows, shared tabs | `SESSIONS_NUDGE_DELAY`, 15 s | 15 s |
 | Every other type | `NUDGE_DELAY`, 60 s | 2 s for bookmarks and settings, less for passwords |
 | Autofill, user events, encryption keys, device info, messages to other devices | Chromium's | up to 8 h; nothing for messages |
 

@@ -581,8 +581,8 @@ func TestNudgeDelays(t *testing.T) {
 		want            map[int32]int32 // data type: delay in ms; -1 for none
 	}{
 		{"both", time.Minute, 15 * time.Second, map[int32]int32{
-			sessionType: 15000, bookmarkType: 60000, preferenceType: 60000, autofillType: -1, nigoriType: -1}},
-		{"tabs only", 0, 3 * time.Second, map[int32]int32{sessionType: 3000, bookmarkType: -1}},
+			sessionType: 15000, workspaceDeskType: 15000, bookmarkType: 60000, preferenceType: 60000, autofillType: -1, nigoriType: -1}},
+		{"tabs only", 0, 3 * time.Second, map[int32]int32{sessionType: 3000, workspaceDeskType: 3000, bookmarkType: -1}},
 		{"none", 0, 0, map[int32]int32{sessionType: -1, bookmarkType: -1}},
 	} {
 		s, _ := newService(t, func(l *Limits) { l.NudgeDelay, l.SessionsNudgeDelay = test.delay, test.sessions })

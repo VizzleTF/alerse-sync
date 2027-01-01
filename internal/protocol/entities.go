@@ -18,6 +18,7 @@ const (
 	nigoriType                 = 47745
 	sessionType                = 50119
 	historyDeleteDirectiveType = 150251
+	workspaceDeskType          = 874841 // the tabs the chain's devices share
 	historyType                = 963985
 )
 
@@ -43,7 +44,7 @@ func groupOf(dataType int32) quotaGroup {
 	switch dataType {
 	case historyType, historyDeleteDirectiveType:
 		return historyGroup
-	case sessionType:
+	case sessionType, workspaceDeskType:
 		return sessionGroup
 	}
 	return otherGroup
