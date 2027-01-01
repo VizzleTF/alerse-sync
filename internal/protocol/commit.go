@@ -151,7 +151,7 @@ func (c *committer) entry(ctx context.Context, entry *pb.SyncEntity) (*entryResp
 			// which time the passphrase is set.
 			return rejected(pb.CommitResponse_TRANSIENT_ERROR,
 				"this server keeps only data encrypted with a sync passphrase; set one first"), 0, nil
-		case entry.GetSpecifics().GetEncrypted() == nil:
+		case !isEncrypted(entry.GetSpecifics()):
 			return rejected(pb.CommitResponse_TRANSIENT_ERROR,
 				"this server keeps only data encrypted with the sync passphrase"), 0, nil
 		}
@@ -331,6 +331,17 @@ func (c *committer) customPassphrase(ctx context.Context) (bool, error) {
 // encrypted, say the data is encrypted with a key the server does not have.
 func isCustomPassphrase(specifics *pb.EntitySpecifics) bool {
 	return pb.NigoriSpecifics_PassphraseType(specifics.GetNigori().GetPassphraseType()) == pb.NigoriSpecifics_CUSTOM_PASSPHRASE
+}
+
+// isEncrypted reports whether specifics hold only ciphertext. Chromium
+// encrypts a password inside its own specifics, and every other type in the
+// common encrypted field.
+func isEncrypted(specifics *pb.EntitySpecifics) bool {
+	if password := specifics.GetPassword(); password != nil {
+		return password.GetEncrypted() != nil &&
+			password.GetClientOnlyEncryptedData() == nil && password.GetUnencryptedMetadata() == nil
+	}
+	return specifics.GetEncrypted() != nil
 }
 
 // storedEntity returns the entity to store for a commit of entry over
