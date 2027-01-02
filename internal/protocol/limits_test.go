@@ -266,3 +266,43 @@ func TestRequireCustomPassphrase(t *testing.T) {
 		t.Fatalf("deletion: %v", got)
 	}
 }
+
+// Chromium encrypts a password inside its own specifics, not in the common
+// encrypted field.
+func TestRequireCustomPassphraseAcceptsPasswords(t *testing.T) {
+	s, _ := newService(t, func(l *Limits) { l.RequireCustomPassphrase = true })
+	a := newDevice(t, s, "a")
+	nigori := proto.CloneOf(byTag(a.updates(nigoriType))["google_chrome_nigori"])
+	nigori.Specifics = &pb.EntitySpecifics{SpecificsVariant: &pb.EntitySpecifics_Nigori{
+		Nigori: &pb.NigoriSpecifics{PassphraseType: proto.Int32(int32(pb.NigoriSpecifics_CUSTOM_PASSPHRASE))},
+	}}
+	if got := a.commitOne(nigori).GetResponseType(); got != pb.CommitResponse_SUCCESS {
+		t.Fatalf("passphrase: %v", got)
+	}
+
+	encrypted := &pb.EncryptedData{KeyName: proto.String("k"), Blob: proto.String("ciphertext")}
+	for _, test := range []struct {
+		name     string
+		password *pb.PasswordSpecifics
+		want     pb.CommitResponse_ResponseType
+	}{
+		{"encrypted", &pb.PasswordSpecifics{Encrypted: encrypted, EncryptedNotesBackup: encrypted}, pb.CommitResponse_SUCCESS},
+		{"without ciphertext", &pb.PasswordSpecifics{}, pb.CommitResponse_TRANSIENT_ERROR},
+		{"with readable metadata", &pb.PasswordSpecifics{
+			Encrypted: encrypted, UnencryptedMetadata: &pb.PasswordSpecificsMetadata{Url: proto.String("https://example.com/")},
+		}, pb.CommitResponse_TRANSIENT_ERROR},
+		{"with client-only data", &pb.PasswordSpecifics{
+			Encrypted: encrypted, ClientOnlyEncryptedData: &pb.PasswordSpecificsData{PasswordValue: proto.String("plain")},
+		}, pb.CommitResponse_TRANSIENT_ERROR},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			answer := a.commitOne(&pb.SyncEntity{
+				IdString: proto.String(test.name), ClientTagHash: proto.String(test.name),
+				Specifics: &pb.EntitySpecifics{SpecificsVariant: &pb.EntitySpecifics_Password{Password: test.password}},
+			})
+			if got := answer.GetResponseType(); got != test.want {
+				t.Fatalf("got %v %q, want %v", got, answer.GetErrorMessage(), test.want)
+			}
+		})
+	}
+}
